@@ -1,0 +1,26 @@
+# CODESYS lock files (exist while a project is open)
+*.~u
+
+# CODESYS per-user options (window layout, breakpoints, watch lists)
+*.opt
+
+# CODESYS build output (regenerated on every build)
+*.precompilecache
+*.bootinfo
+*.bootinfo_guids
+*.compileinfo
+*.compiledlibrary-*
+*.libcache
+
+# Backups
+*.bak
+*.backup
+*.drawio.bkp
+.$*
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/

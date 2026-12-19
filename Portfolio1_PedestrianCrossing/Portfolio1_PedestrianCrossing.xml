@@ -1,0 +1,245 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 6" creationDateTime="2026-12-19T08:30:03.6802178" />
+  <contentHeader name="Portfolio1_PedestrianCrossing.project" modificationDateTime="1601-01-01T00:00:00">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations />
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/application" handleUnknown="implementation">
+      <resource name="Application">
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="PLC_PRG" pouType="program">
+              <interface>
+                <localVars>
+                  <variable name="iState">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> State</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xRed">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Lights</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xAmber">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xGreen">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xRedMan">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Pedestrian Lights</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xGreenMan">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xRequest">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Button Press Handling</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xButton">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="rtButton">
+                    <type>
+                      <derived name="R_TRIG" />
+                    </type>
+                  </variable>
+                  <variable name="xWaiting">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="tStepTime">
+                    <type>
+                      <TIME />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="TIME#5s0ms" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Timers</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tStep">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                  </variable>
+                  <variable name="tGreen">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> Green light timer</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xStateChanged">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                </localVars>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">// Step timer resets after every state change
+tStep(IN := NOT xStateChanged, PT := tStepTime);
+tGreen(IN := iState &gt;= 2 AND iState &lt;= 4, PT := T#8S);
+xStateChanged := FALSE;
+
+// Button sets request except during green man
+rtButton(CLK := xButton);
+IF rtButton.Q AND iState &lt;&gt; 7 THEN
+	xRequest := TRUE;
+END_IF
+
+xWaiting := xRequest;
+
+CASE iState OF
+	0: // Red ON, Red Man ON, Wait for 5s
+		xRed := TRUE; xAmber := FALSE; xGreen := FALSE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		tStepTime := T#5S;
+		IF tStep.Q THEN
+			iState := 1;
+			xStateChanged := TRUE;
+		END_IF
+	1: // Red and Amber ON, Red Man ON, Wait for 2s
+		xRed := TRUE; xAmber := TRUE; xGreen := FALSE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		tStepTime := T#2S;
+		IF tStep.Q THEN
+			iState := 2;
+			xStateChanged := TRUE;
+		END_IF
+	2: // Green ON, Red Man ON, Wait for request from button
+		xRed := FALSE; xAmber := FALSE; xGreen := TRUE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		IF xRequest THEN
+			iState := 3;
+			xStateChanged := TRUE;
+		END_IF
+	3: // Green ON, Red Man ON, Wait for green timer to reach at least 8s
+		xRed := FALSE; xAmber := FALSE; xGreen := TRUE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		IF tGreen.Q THEN
+			iState := 4;
+			xStateChanged := TRUE;
+		END_IF
+	4: // Green ON, Red Man ON, Wait an additional 2s
+		xRed := FALSE; xAmber := FALSE; xGreen := TRUE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		tStepTime := T#2S;
+		IF tStep.Q THEN
+			iState := 5;
+			xStateChanged := TRUE;
+		END_IF
+	5: // Amber ON, Red Man ON, Wait 3s
+		xRed := FALSE; xAmber := TRUE; xGreen := FALSE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		tStepTime := T#3S;
+		IF tStep.Q THEN
+			iState := 6;
+			xStateChanged := TRUE;
+		END_IF
+	6: // Red ON, Red Man ON, Wait 3s
+		xRed := TRUE; xAmber := FALSE; xGreen := FALSE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		tStepTime := T#3S;
+		IF tStep.Q THEN
+			xRequest := FALSE;
+			iState := 7;
+			xStateChanged := TRUE;
+		END_IF
+	7: // Red ON, Green Man ON, Wait 6s
+		xRed := TRUE; xAmber := FALSE; xGreen := FALSE;
+		xRedMan := FALSE; xGreenMan := TRUE;
+		tStepTime := T#6S;
+		IF tStep.Q THEN
+			iState := 0;
+			xStateChanged := TRUE;
+		END_IF
+	ELSE
+		// Go safe immediately
+		xRed := TRUE; xAmber := FALSE; xGreen := FALSE;
+		xRedMan := TRUE; xGreenMan := FALSE;
+		xWaiting := FALSE;
+		iState := 0;
+		xRequest := FALSE;
+		tStepTime := T#5S;
+		xStateChanged := TRUE;
+END_CASE</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+                  <ObjectId>2961f83d-dca4-4022-b624-10718555bc17</ObjectId>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>3a1d1489-7110-4453-8c72-68d6a783298c</ObjectId>
+          </data>
+        </addData>
+      </resource>
+    </data>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="Application" ObjectId="3a1d1489-7110-4453-8c72-68d6a783298c">
+          <Object Name="PLC_PRG" ObjectId="2961f83d-dca4-4022-b624-10718555bc17" />
+        </Object>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>
