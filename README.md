@@ -14,9 +14,9 @@ Practice exercises from learning the basics. They are kept for reference and are
 
 | Lesson | Topic |
 | --- | --- |
-| [Sample1_Blink](lessons/Sample1_Blink/) | TON timer, self-restarting blink |
-| [Lesson2_Latch](lessons/Lesson2_Latch/) | Seal-in latch, stop wins, CTU counter |
-| [Lesson3_TrafficLight](lessons/Lesson3_TrafficLight/) | First state machine, with state diagram |
+| [Sample1_Blink](lessons/01_Blink/) | TON timer, self-restarting blink |
+| [Lesson2_Latch](lessons/02_Latch/) | Seal-in latch, stop wins, CTU counter |
+| [Lesson3_TrafficLight](lessons/03_TrafficLight/) | First state machine, with state diagram |
 
 ## Opening the projects
 
